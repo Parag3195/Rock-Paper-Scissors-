@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rock Paper Scissors Game</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Poppins", sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #ffecd2, #fcb69f);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      text-align: center;
+    }
+
+    h1 {
+      font-size: 2rem;
+      margin-bottom: 10px;
+      color: #333;
+      text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    .game-container {
+      background: #fff;
+      border-radius: 20px;
+      box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
+      padding: 20px 30px;
+      max-width: 450px;
+      width: 90%;
+    }
+
+    .hands {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 4rem;
+      margin: 20px 0;
+      gap: 10px;
+    }
+
+    #player-hand {
+      transform: rotateY(180deg); /* Face toward computer */
+    }
+
+    .shake {
+      animation: shake 0.4s ease-in-out 4;
+    }
+
+    @keyframes shake {
+      0% { transform: rotate(0deg); }
+      25% { transform: rotate(15deg); }
+      50% { transform: rotate(-15deg); }
+      75% { transform: rotate(10deg); }
+      100% { transform: rotate(0deg); }
+    }
+
+    .choices {
+      display: flex;
+      justify-content: space-around;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .choices button {
+      border: none;
+      border-radius: 12px;
+      padding: 10px 20px;
+      color: #fff;
+      font-size: 1.1rem;
+      cursor: pointer;
+      transition: transform 0.2s, opacity 0.3s;
+    }
+
+    .choices button:hover:not(:disabled) {
+      transform: scale(1.1);
+    }
+
+    .choices button:disabled {
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+
+    /* Button Colors */
+    .rock { background: #ff595e; }
+    .paper { background: #1982c4; }
+    .scissors { background: #8ac926; }
+
+    .result {
+      margin-top: 20px;
+      font-size: 1.5rem;
+      font-weight: 600;
+    }
+
+    .result.win { color: #28a745; }
+    .result.lose { color: #dc3545; }
+    .result.draw { color: #ffc107; }
+
+    .scoreboard {
+      display: flex;
+      justify-content: space-around;
+      margin-top: 15px;
+      font-size: 1rem;
+    }
+
+    .labels {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 10px;
+      font-weight: 500;
+    }
+
+    /* Mobile Friendly */
+    @media (max-width: 500px) {
+      h1 { font-size: 1.5rem; }
+      .hands { font-size: 3rem; }
+      .choices button { font-size: 1rem; padding: 8px 16px; }
+      .result { font-size: 1.2rem; }
+    }
+  </style>
+</head>
+<body>
+  <h1>Rock ✊ Paper 🖐️ Scissors ✌️</h1>
+
+  <div class="game-container">
+    <div class="labels">
+      <span>👦 You</span>
+      <span>💻 Computer</span>
+    </div>
+
+    <div class="hands">
+      <span id="player-hand">✊</span>
+      <span id="computer-hand">✊</span>
+    </div>
+
+    <div class="choices">
+      <button class="rock" onclick="playGame('rock')">Rock</button>
+      <button class="paper" onclick="playGame('paper')">Paper</button>
+      <button class="scissors" onclick="playGame('scissors')">Scissors</button>
+    </div>
+
+    <div id="result" class="result"></div>
+
+    <div class="scoreboard">
+      <div>👦 You: <span id="player-score">0</span></div>
+      <div>💻 Computer: <span id="computer-score">0</span></div>
+    </div>
+  </div>
+
+  <script>
+    const playerHand = document.getElementById("player-hand");
+    const computerHand = document.getElementById("computer-hand");
+    const resultText = document.getElementById("result");
+    const playerScoreEl = document.getElementById("player-score");
+    const computerScoreEl = document.getElementById("computer-score");
+    const choiceButtons = document.querySelectorAll(".choices button");
+
+    let playerScore = 0;
+    let computerScore = 0;
+
+    const choices = ["rock", "paper", "scissors"];             
+    const emoji = { rock: "✊", paper: "🖐️", scissors: "✌️" };
+
+    function playGame(playerChoice) {
+      choiceButtons.forEach(btn => (btn.disabled = true));
+      resultText.textContent = "Shaking...";
+      resultText.className = "result";
+
+      playerHand.textContent = "✊";
+      computerHand.textContent = "✊";
+      playerHand.classList.add("shake");
+      computerHand.classList.add("shake");
+
+      setTimeout(() => {
+        playerHand.classList.remove("shake");
+        computerHand.classList.remove("shake");
+
+        const computerChoice = choices[Math.floor(Math.random() * 3)];
+        playerHand.textContent = emoji[playerChoice];
+        computerHand.textContent = emoji[computerChoice];
+
+        const result = getResult(playerChoice, computerChoice);
+        displayResult(result);
+
+        choiceButtons.forEach(btn => (btn.disabled = false));
+      }, 1500);
+    }
+
+    function getResult(player, computer) {
+      if (player === computer) return "draw";
+      if (
+        (player === "rock" && computer === "scissors") ||
+        (player === "paper" && computer === "rock") ||
+        (player === "scissors" && computer === "paper")
+      ) {
+        return "win";
+      } else {
+        return "lose";
+      }
+    }
+
+    function displayResult(result) {
+      if (result === "win") {
+        playerScore++;
+        resultText.textContent = "🎉 You Win!";
+        resultText.classList.add("win");
+      } else if (result === "lose") {
+        computerScore++;
+        resultText.textContent = "😢 You Lose!";
+        resultText.classList.add("lose");
+      } else {
+        resultText.textContent = "😐 It's a Draw!";
+        resultText.classList.add("draw");
+      }
+
+      playerScoreEl.textContent = playerScore;
+      computerScoreEl.textContent = computerScore;
+    }
+  </script>
+</body>
+</html>
